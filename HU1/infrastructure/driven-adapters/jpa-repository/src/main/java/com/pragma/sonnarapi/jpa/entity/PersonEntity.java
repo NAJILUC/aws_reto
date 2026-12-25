@@ -19,7 +19,7 @@ public class PersonEntity {
     private Long id;
     @Column(nullable = false)
     private String name;
-    @Column(nullable = false)
+    @Column(name = "identification_number", nullable = false)
     private String identificationNumber;
     @Column(nullable = false, unique = true)
     private String email;
