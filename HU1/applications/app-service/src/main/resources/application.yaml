@@ -16,6 +16,9 @@ spring:
     databasePlatform: "org.hibernate.dialect.PostgreSQLDialect"
     hibernate:
       ddl-auto: update
+  sql:
+    init:
+      mode: always
 springdoc:
   swagger-ui.path: "/v3/swagger-ui.html"
   api-docs.path: "/v3/api-docs"
