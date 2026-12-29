@@ -1,11 +1,25 @@
-FROM eclipse-temurin:21-jdk-alpine
-# NOTE: If the Java base image already provides the user and its permissions, remove this line
-RUN addgroup -S appgroup && adduser -S appuser -G appgroup
+FROM eclipse-temurin:21-jdk-alpine AS builder
+
 WORKDIR /app
-COPY sonnarapi.jar sonnarapi.jar
-# NOTE: If the Java base image already provides the user and its permissions, remove this line
+
+COPY . .
+
+RUN chmod +x gradlew
+RUN ./gradlew :app-service:bootJar --no-daemon
+
+FROM eclipse-temurin:21-jre-alpine
+
+RUN addgroup -S appgroup && adduser -S appuser -G appgroup
+
+WORKDIR /app
+EXPOSE 8080
+
+COPY --from=builder /app/applications/app-service/build/libs/sonnarapi.jar app.jar
+
 RUN chown -R appuser:appgroup /app
-ENV JAVA_OPTS="-XX:MaxRAMPercentage=70 -XX:+ExitOnOutOfMemoryError -XX:+HeapDumpOnOutOfMemoryError -Djava.security.egd=file:/dev/./urandom"
-# Replace with a non-root user to avoid running the container with excessive privileges
+
+ENV JAVA_OPTS="-XX:MaxRAMPercentage=70 -XX:+ExitOnOutOfMemoryError -XX:+HeapDumpOnOutOfMemoryError"
+
 USER appuser
-ENTRYPOINT [ "/bin/sh", "-c", "/opt/java/openjdk/bin/java $JAVA_OPTS  -jar /app/sonnarapi.jar" ]
+
+ENTRYPOINT ["/bin/sh", "-c", "java $JAVA_OPTS -jar /app/app.jar"]
